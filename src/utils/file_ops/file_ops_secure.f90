@@ -16,7 +16,7 @@ module file_ops_secure
 
     ! Import all functionality from specialized modules
     use file_deletion_secure, only: safe_close_and_delete, secure_overwrite_file
-    use file_search_secure, only: safe_find_files, create_secure_temp_filename, get_process_id
+    use file_search_secure, only: safe_find_files
     use file_operations_secure, only: safe_mkdir, safe_remove_file, safe_move_file
     use directory_operations_secure, only: safe_remove_directory
     use test_infrastructure_secure, only: safe_test_command_true, safe_test_command_false, &
@@ -40,8 +40,6 @@ module file_ops_secure
 
     ! Additional utilities that may be needed by legacy code
     public :: secure_overwrite_file
-    public :: create_secure_temp_filename
-    public :: get_process_id
 
 contains
 
