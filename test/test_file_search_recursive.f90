@@ -1,7 +1,8 @@
 program test_file_search_recursive
     use error_handling_core, only: error_context_t, ERROR_SUCCESS
-    use file_search_secure, only: safe_find_files_with_glob, get_process_id
+    use file_search_secure, only: safe_find_files_with_glob
     use, intrinsic :: iso_fortran_env, only: error_unit, output_unit
+    use fortstd_system, only: system_process_id
     implicit none
 
     integer :: n_pass, n_fail
@@ -32,7 +33,7 @@ contains
         character(len=256) :: root, nested, path, cmd
         integer :: pid, unit, ios
 
-        call get_process_id(pid)
+        pid = system_process_id()
         write (root, '("/tmp/fortcov-find-",i0)') pid
         nested = trim(root)//'/build/fo/obj'
         path = trim(nested)//'/sample.f90.gcov'
@@ -55,6 +56,19 @@ contains
         call assert(allocated(files), 'recursive glob allocates result')
         if (allocated(files)) then
             call assert(size(files) == 1, 'recursive glob finds nested file')
+        end if
+
+        ! '*' stops at '/', skips hidden names and gives sorted results
+        call execute_command_line('cd '//trim(root)//' && mkdir -p b/x a/x .c/x && '// &
+            'touch b/x/2.gcda b/x/10.gcda a/x/1.gcda .c/x/3.gcda a/x/.h.gcda a/4.gcda', &
+            exitstat=ios)
+        call assert(ios == 0, 'creates files for one level')
+        call safe_find_files_with_glob(trim(root), '*/x/*.gcda', files, error_ctx)
+        call assert(size(files) == 3, 'folder pattern matches one level')
+        if (size(files) == 3) then
+            call assert(files(1) == trim(root)//'/a/x/1.gcda' .and. &
+                files(2) == trim(root)//'/b/x/10.gcda' .and. &
+                files(3) == trim(root)//'/b/x/2.gcda', 'matches are sorted')
         end if
 
         call execute_command_line('rm -rf '//trim(root))

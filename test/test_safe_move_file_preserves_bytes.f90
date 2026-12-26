@@ -1,7 +1,8 @@
 program test_safe_move_file_preserves_bytes
     use, intrinsic :: iso_fortran_env, only: error_unit, output_unit
     use error_handling_core, only: error_context_t, ERROR_SUCCESS
-    use file_ops_secure, only: get_process_id, safe_move_file, safe_remove_file
+    use file_ops_secure, only: safe_move_file, safe_remove_file
+    use fortstd_system, only: system_process_id
     implicit none
 
     character(len=:), allocatable :: source_path
@@ -20,7 +21,7 @@ program test_safe_move_file_preserves_bytes
 
     all_tests_passed = .true.
 
-    call get_process_id(pid)
+    pid = system_process_id()
     call system_clock(count=clock_count)
     write (suffix, '(I0,A,I0)') pid, '_', clock_count
     source_path = "/tmp/fortcov-test-safe-move-"//trim(suffix)//".bin"
