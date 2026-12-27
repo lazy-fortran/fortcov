@@ -148,7 +148,7 @@ contains
         ! Look for existing file with same name
         do i = 1, count
             if (files(i)%filename == new_file%filename) then
-                call merge_coverage_files(files(i), new_file, files(i))
+                call merge_coverage_files((files(i)), new_file, files(i))
                 found = .true.
                 exit
             end if
@@ -177,7 +177,7 @@ contains
         do i = 1, count
             if (lines(i)%line_number == new_line%line_number .and. &
                 lines(i)%filename == new_line%filename) then
-                call merge_coverage_lines(lines(i), new_line, lines(i))
+                call merge_coverage_lines((lines(i)), new_line, lines(i))
                 found = .true.
                 exit
             end if
