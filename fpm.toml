@@ -21,4 +21,4 @@ main = "main.f90"
 
 
 [dependencies]
-fortstd = { git = "https://github.com/lazy-fortran/fortstd.git", rev = "22083b07080f76f6e5799c140a67d3f323c1af1e" }
+fortstd = { git = "https://github.com/lazy-fortran/fortstd.git", rev = "a29ff7a7a11aaf27316e79f2f3f25eb1811c3fe5" }
